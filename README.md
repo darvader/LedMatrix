@@ -43,6 +43,24 @@ If the device fails to connect to WiFi after configuration, it will automaticall
 - Scrolling text for team names or messages
 - Controlled via UDP commands from Android app
 
+### Live effects
+The scoreboard reacts to score changes using volleyball rules: 25 points per set, 15 in the 5th set, win by 2, best of 5.
+
+- **Point scored**: the scoring team's points flash and pop over a fading glow, and sparks burst from the digits.
+- **Serve change**: the serve ball flies in an arc to the other side. While idle, it bounces gently.
+- **Scoring run**: after 3 points in a row, flames flicker under that team's points.
+- **Set point / match point**: chase lights run around the panel border, the leading team's points pulse, and a pulsing `SET POINT` (orange) or `MATCH POINT` (red) banner replaces the scrolling text.
+- **Set won**: 4 seconds of fireworks, a `SET!` banner with an arrow to the winner, and the new set count blinks.
+- **Match won**: 8 seconds of rainbow fireworks, confetti, and a rainbow `WIN!` banner.
+- **Timeout**: the countdown bar shrinks from green through yellow to red and blinks during the last 5 seconds.
+- **Scrolling text**: drawn with a drifting rainbow gradient.
+
+Only a change of exactly +1 point or +1 set triggers an effect. Corrections in the app (minus a point, jumps, resets) update the score without effects.
+
+UDP commands (port `4210`):
+- `scoreFx=<byte>`: `0x00` turns the effects off (classic look), `0x01` turns them on (default).
+- `scoreFxDemo`: plays a 30-second demo of all effects, then restores the real score. Any score update from the app ends the demo.
+
 ## Time Display with Animations
 The device can display the current time with various animated backgrounds:
 

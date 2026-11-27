@@ -128,6 +128,18 @@ void CommandExecutor::execute(const Command& cmd) {
             modeManager_->setMode(1);
             return;
 
+        case CommandType::ScoreEffects:
+            off_ = false;
+            scoreboard_->setEffectsEnabled(cmd.intValue != 0);
+            modeManager_->setMode(1);
+            return;
+
+        case CommandType::ScoreEffectsDemo:
+            off_ = false;
+            modeManager_->setMode(1);
+            scoreboard_->startDemo();
+            return;
+
         case CommandType::Mandelbrot:
             off_ = false;
             mandelbrot_->resetZoom();
