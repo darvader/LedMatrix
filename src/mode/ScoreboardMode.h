@@ -52,7 +52,6 @@ private:
     void runDemo(unsigned long now);
 
     void drawBorder(unsigned long now, uint16_t color);
-    void drawStreakFlames(bool left);
     void showScore(unsigned long now);
     void showServeBall(unsigned long now);
     void showTime();
@@ -93,9 +92,6 @@ private:
     float ballFromX_, ballFromY_;
     unsigned long ballFlightStart_;
     bool ballFlying_;
-    // Scoring streak
-    int8_t streakSide_;
-    uint8_t streakCount_;
     // Big celebration banner
     Overlay overlay_;
     unsigned long overlayStart_;

@@ -37,6 +37,9 @@ constexpr int EEPROM_MODE_ADDR = 0;
 constexpr int EEPROM_COUNTER_ADDR = 1;
 constexpr int EEPROM_SIZE = 720;
 
+// Mode shown when no saved mode is available (14 = volleyball clock)
+constexpr int DEFAULT_STARTUP_MODE = 14;
+
 // Default display draw time
 constexpr uint8_t DEFAULT_DISPLAY_DRAW_TIME = 40;
 

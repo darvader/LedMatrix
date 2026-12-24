@@ -171,6 +171,18 @@ void test_scrollText() {
     TEST_ASSERT_EQUAL(CommandType::ScrollText, cmd.type);
 }
 
+void test_timeVolleyball() {
+    Command cmd = CommandParser::parse("timeVolleyball", 14);
+    TEST_ASSERT_EQUAL(CommandType::SetMode, cmd.type);
+    TEST_ASSERT_EQUAL(14, cmd.intValue);
+}
+
+void test_timeChristmas() {
+    Command cmd = CommandParser::parse("timeChristmas", 13);
+    TEST_ASSERT_EQUAL(CommandType::SetMode, cmd.type);
+    TEST_ASSERT_EQUAL(15, cmd.intValue);
+}
+
 void test_scoreFxOn() {
     char packet[] = "scoreFx=";
     Command cmd = CommandParser::parse(packet, 9);
@@ -223,6 +235,8 @@ int main(int argc, char** argv) {
     RUN_TEST(test_unknown);
     RUN_TEST(test_updateScore);
     RUN_TEST(test_scrollText);
+    RUN_TEST(test_timeVolleyball);
+    RUN_TEST(test_timeChristmas);
     RUN_TEST(test_scoreFxOn);
     RUN_TEST(test_scoreFxOff);
     RUN_TEST(test_scoreFxDemo);

@@ -45,6 +45,10 @@ constexpr uint16_t myMAGENTA = ((255 & 0xF8) << 8) | ((0 & 0xFC) << 3) | (255 >>
 constexpr uint16_t myBLACK   = 0;
 constexpr uint16_t timeoutColor = ((0 & 0xF8) << 8) | ((50 & 0xFC) << 3) | (50 >> 3);
 
+// Team colours shared by the scoreboard and the volleyball clock.
+constexpr uint16_t TEAM_LEFT_COLOR  = ((0 & 0xF8) << 8) | ((170 & 0xFC) << 3) | (255 >> 3);
+constexpr uint16_t TEAM_RIGHT_COLOR = ((255 & 0xF8) << 8) | ((140 & 0xFC) << 3) | (0 >> 3);
+
 constexpr uint16_t myCOLORS[9] = {myBLACK, myRED, myGREEN, myBLUE, myOrange, myYELLOW, myCYAN, myMAGENTA, myWHITE};
 
 #endif // COLORS_H

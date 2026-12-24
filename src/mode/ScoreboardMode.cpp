@@ -25,8 +25,6 @@ constexpr int16_t TICKER_ADV = 12;
 constexpr int16_t TICKER_Y = MATRIX_HEIGHT - 16;
 constexpr int16_t BANNER_ADV = 11;   // 1 px tighter than normal so MATCH POINT fits
 constexpr int16_t BAR_Y = MATRIX_HEIGHT - 16, BAR_H = 16;
-constexpr int16_t FLAME_Y = 32;
-constexpr uint8_t FLAME_H = 3;
 constexpr uint8_t PX = 2;            // effect pixel size
 constexpr uint8_t BURST_COUNT = 14;
 constexpr float BURST_SPEED = 30.0f;
@@ -56,8 +54,6 @@ constexpr int16_t TICKER_ADV = 6;
 constexpr int16_t TICKER_Y = MATRIX_HEIGHT - 7;
 constexpr int16_t BANNER_ADV = 6;
 constexpr int16_t BAR_Y = MATRIX_HEIGHT - 8, BAR_H = 8;
-constexpr int16_t FLAME_Y = 15;
-constexpr uint8_t FLAME_H = 3;
 constexpr uint8_t PX = 1;
 constexpr uint8_t BURST_COUNT = 8;
 constexpr float BURST_SPEED = 25.0f;
@@ -79,8 +75,8 @@ constexpr unsigned long MATCH_OVERLAY_MS = 7000;
 constexpr unsigned long OVERLAY_GROW_MS = 200;
 constexpr float BANNER_SCROLL_PX_PER_MS = 0.03f;
 
-const uint16_t LEFT_ACCENT = color565(0, 170, 255);
-const uint16_t RIGHT_ACCENT = color565(255, 140, 0);
+constexpr uint16_t LEFT_ACCENT = TEAM_LEFT_COLOR;
+constexpr uint16_t RIGHT_ACCENT = TEAM_RIGHT_COLOR;
 const uint16_t SET_POINT_COLOR = myOrange;
 const uint16_t MATCH_POINT_COLOR = myRED;
 
@@ -111,7 +107,7 @@ const DemoStep DEMO_STEPS[] = {
     {{20, 21, 1, 1, false}, true, 1200},
     {{21, 21, 1, 1, true}, false, 900},    // point left, serve flies left
     {{22, 21, 1, 1, true}, false, 900},
-    {{23, 21, 1, 1, true}, false, 1500},   // third in a row: on fire
+    {{23, 21, 1, 1, true}, false, 1500},
     {{23, 22, 1, 1, false}, false, 1500},  // point right, serve flies right
     {{24, 22, 1, 1, true}, false, 3500},   // set point left
     {{0, 0, 2, 1, true}, false, 5000},     // set won left
@@ -129,7 +125,6 @@ ScoreboardMode::ScoreboardMode(IDisplay* display, TimeService* timeService)
       flashSide_(-1), flashStart_(0), setPulseSide_(-1), setPulseUntil_(0),
       ballX_(BALL_R_X), ballY_(BALL_Y), ballFromX_(BALL_R_X), ballFromY_(BALL_Y),
       ballFlightStart_(0), ballFlying_(false),
-      streakSide_(-1), streakCount_(0),
       overlay_(Overlay::None), overlayStart_(0), overlayUntil_(0),
       demoStep_(0), demoNextMs_(0), demoSaved_{0, 0, 0, 0, false} {
     strcpy(scrollingText_, "VSV Jena 90 e.V. : Gastmannschaft");
@@ -229,12 +224,6 @@ void ScoreboardMode::react(ScoreEvent event, const ScoreState& prev, const Score
             const int8_t side = left ? 0 : 1;
             flashSide_ = side;
             flashStart_ = now;
-            if (streakSide_ == side) {
-                if (streakCount_ < 255) ++streakCount_;
-            } else {
-                streakSide_ = side;
-                streakCount_ = 1;
-            }
             const uint16_t palette[] = {accentFor(left), myWHITE, myYELLOW};
             const int16_t cx = (left ? LEFT_X : RIGHT_X) + DIGITS_W / 2;
             effects_.burst(cx, SCORE_Y + DIGITS_H / 2, palette, 3, BURST_COUNT, BURST_SPEED);
@@ -243,8 +232,6 @@ void ScoreboardMode::react(ScoreEvent event, const ScoreState& prev, const Score
         case ScoreEvent::SetLeft:
         case ScoreEvent::SetRight: {
             const bool left = event == ScoreEvent::SetLeft;
-            streakSide_ = -1;
-            streakCount_ = 0;
             flashSide_ = -1;
             effects_.fireworks(SET_FIREWORKS_MS, false);
             overlay_ = left ? Overlay::SetLeft : Overlay::SetRight;
@@ -257,8 +244,6 @@ void ScoreboardMode::react(ScoreEvent event, const ScoreState& prev, const Score
         case ScoreEvent::MatchLeft:
         case ScoreEvent::MatchRight: {
             const bool left = event == ScoreEvent::MatchLeft;
-            streakSide_ = -1;
-            streakCount_ = 0;
             flashSide_ = -1;
             timeoutOn_ = false;
             effects_.fireworks(MATCH_FIREWORKS_MS, true);
@@ -271,8 +256,6 @@ void ScoreboardMode::react(ScoreEvent event, const ScoreState& prev, const Score
             break;
         }
         case ScoreEvent::Correction:
-            streakSide_ = -1;
-            streakCount_ = 0;
             break;
         case ScoreEvent::None:
             break;
@@ -320,16 +303,12 @@ void ScoreboardMode::runDemo(unsigned long now) {
         score_ = demoSaved_;
         demoStep_ = 0;
         overlay_ = Overlay::None;
-        streakSide_ = -1;
-        streakCount_ = 0;
         return;
     }
 
     const DemoStep& step = DEMO_STEPS[demoStep_ - 1];
     if (step.silent) {
         score_ = step.state;
-        streakSide_ = -1;
-        streakCount_ = 0;
     } else {
         applyScore(step.state);
     }
@@ -419,20 +398,6 @@ void ScoreboardMode::drawBorder(unsigned long now, uint16_t color) {
     }
 }
 
-void ScoreboardMode::drawStreakFlames(bool left) {
-    const int16_t x0 = left ? LEFT_X : RIGHT_X;
-    const unsigned long tick = millis() / 60;
-    for (int16_t x = x0; x < x0 + DIGITS_W; x += PX) {
-        uint32_t v = static_cast<uint32_t>(x) * 2654435761u ^ static_cast<uint32_t>(tick) * 40503u;
-        v ^= v >> 13;
-        const uint8_t height = 1 + (v % FLAME_H);
-        for (uint8_t j = 0; j < height; ++j) {
-            const uint16_t c = j == 0 ? myYELLOW : (j == height - 1 ? myRED : myOrange);
-            display_->fillRect(x, FLAME_Y - (j + 1) * PX, PX, PX, c);
-        }
-    }
-}
-
 void ScoreboardMode::showScore(unsigned long now) {
     if (!fx()) {
         display_->setTextSize(SCORE_SIZE);
@@ -459,7 +424,6 @@ void ScoreboardMode::showScore(unsigned long now) {
         display_->fillRect((left ? LEFT_X : RIGHT_X) - 2, SCORE_Y - 1, DIGITS_W + 4, DIGITS_H + 3,
                            dim565(accentFor(left), static_cast<uint8_t>(110 * (1.0f - t))));
     }
-    if (streakSide_ >= 0 && streakCount_ >= 3) drawStreakFlames(streakSide_ == 0);
 
     display_->setTextSize(SCORE_SIZE);
     for (int8_t side = 0; side < 2; ++side) {

@@ -17,6 +17,8 @@ class ScoreboardMode;
 class ClockMode;
 class SnowMode;
 class HalloweenMode;
+class VolleyballClockMode;
+class ChristmasMode;
 class PlasmaMode;
 class GameOfLifeMode;
 class EllipseMode;
@@ -35,6 +37,7 @@ public:
 
 private:
     void setupDisplay();
+    void setupOTA();
     void setupEEPROM();
     void createModes();
     void processEvents(unsigned long ms);
@@ -65,6 +68,8 @@ private:
     SnowMode* snowMode_;
     SnowMode* coloredSnowMode_;
     HalloweenMode* halloweenMode_;
+    VolleyballClockMode* volleyballClockMode_;
+    ChristmasMode* christmasMode_;
     PlasmaMode* plasmaMode_;
     GameOfLifeMode* gameOfLifeMode_;
     EllipseMode* ellipseMode_;

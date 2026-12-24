@@ -4,6 +4,8 @@
 #include "../mode/ClockMode.h"
 #include "../mode/SnowMode.h"
 #include "../mode/HalloweenMode.h"
+#include "../mode/VolleyballClockMode.h"
+#include "../mode/ChristmasMode.h"
 #include "../mode/PlasmaMode.h"
 #include "../mode/GameOfLifeMode.h"
 #include "../mode/EllipseMode.h"
@@ -40,7 +42,8 @@ Application::Application()
       scoreboardMode_(nullptr), clockMode1_(nullptr), clockMode2_(nullptr),
       clockMode3_(nullptr), clockMode4_(nullptr),
       snowMode_(nullptr), coloredSnowMode_(nullptr),
-      halloweenMode_(nullptr),
+      halloweenMode_(nullptr), volleyballClockMode_(nullptr),
+      christmasMode_(nullptr),
       plasmaMode_(nullptr), gameOfLifeMode_(nullptr),
       ellipseMode_(nullptr), starWarsMode_(nullptr),
       mandelbrotMode_(nullptr), timerMode_(nullptr), counterMode_(nullptr),
@@ -56,6 +59,8 @@ Application::~Application() {
     delete snowMode_;
     delete coloredSnowMode_;
     delete halloweenMode_;
+    delete volleyballClockMode_;
+    delete christmasMode_;
     delete plasmaMode_;
     delete gameOfLifeMode_;
     delete ellipseMode_;
@@ -120,6 +125,31 @@ void Application::setupDisplay() {
     display_->setTextWrap(false);
 }
 
+// Firmware updates over WiFi (upload_protocol = espota). Needs a connection.
+void Application::setupOTA() {
+    ArduinoOTA.setHostname("LedMatrix4x4");
+    ArduinoOTA.onStart([]() {
+        Serial.println(F("OTA update started"));
+#ifdef ESP8266
+        // Leave the CPU and flash to the update.
+        displayTicker.detach();
+#endif
+    });
+    ArduinoOTA.onEnd([]() { Serial.println(F("OTA update finished")); });
+    ArduinoOTA.onError([](ota_error_t error) {
+        Serial.printf("OTA update failed: %u\n", static_cast<unsigned>(error));
+#ifdef ESP8266
+        displayTicker.attach(0.004, displayUpdater);
+#endif
+    });
+#ifdef ESP32
+    // Uploads address the matrix by IP. The mDNS service would need about 8 KB
+    // of heap that the display modes and network packets depend on.
+    ArduinoOTA.setMdnsEnabled(false);
+#endif
+    ArduinoOTA.begin();
+}
+
 void Application::setupEEPROM() {
     int mode = EEPROM.read(EEPROM_MODE_ADDR);
 
@@ -136,6 +166,10 @@ void Application::setupEEPROM() {
     if (mode > 0 && mode < 64) {
         modeManager_.setMode(mode);
     }
+    // First boot or no usable saved mode: start with the volleyball clock.
+    if (modeManager_.getMode() <= 0) {
+        modeManager_.setMode(DEFAULT_STARTUP_MODE);
+    }
 }
 
 void Application::createModes() {
@@ -149,6 +183,8 @@ void Application::createModes() {
     snowMode_ = new SnowMode(display_, &timeService_, false);
     coloredSnowMode_ = new SnowMode(display_, &timeService_, true);
     halloweenMode_ = new HalloweenMode(display_, &timeService_);
+    volleyballClockMode_ = new VolleyballClockMode(display_, &timeService_);
+    christmasMode_ = new ChristmasMode(display_, &timeService_);
     plasmaMode_ = new PlasmaMode(display_, &timeService_);
     gameOfLifeMode_ = new GameOfLifeMode(display_, &timeService_);
     ellipseMode_ = new EllipseMode(display_, &timeService_, ellipseRenderer_);
@@ -169,6 +205,8 @@ void Application::createModes() {
     modeManager_.registerMode(11, ellipseMode_);
     modeManager_.registerMode(12, starWarsMode_);
     modeManager_.registerMode(13, halloweenMode_);
+    modeManager_.registerMode(14, volleyballClockMode_);
+    modeManager_.registerMode(15, christmasMode_);
     modeManager_.registerMode(30, timerMode_);
     modeManager_.registerMode(40, counterMode_);
     modeManager_.registerMode(60, mandelbrotMode_);
@@ -185,13 +223,13 @@ void Application::setup() {
 
     createModes();
 
-    ArduinoOTA.setHostname("LedMatrix4x4");
-
     wifiManager_ = new WifiManager(display_);
     if (!wifiManager_->setup()) {
         // In setup mode - set scrolling text to instruct user
         strcpy(scoreboardMode_->getScrollingText(),
                "Connect to LedMatrix-Setup and go to 192.168.4.1 to setup WiFi");
+    } else {
+        setupOTA();
     }
 
     alexa_ = new AlexaIntegration(&modeManager_, display_);
