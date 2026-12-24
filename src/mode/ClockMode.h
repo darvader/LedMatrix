@@ -32,6 +32,8 @@ private:
 
     void initCircleVals();
     void freeCircleVals();
+    void initLines(int count);
+    void freeLines();
 
     IDisplay* display_;
     TimeService* timeService_;
@@ -43,18 +45,19 @@ private:
 
     // Variant 2 state
     static const int V2_SIZE = 10;
-    line_t v2Lines_[V2_SIZE];
     bool v2Initialized_;
 
     // Variant 3 state
     static const int V3_SIZE = 20;
-    line_t v3Lines_[V3_SIZE];
     bool v3Initialized_;
 
     // Variant 4 state
     static const int V4_SIZE = 60;
-    line_t v4Lines_[V4_SIZE];
     bool v4Initialized_;
+
+    // Lines of variants 2-4, only allocated while the mode is shown. There is
+    // one ClockMode per variant and heap is scarce next to the display buffers.
+    line_t* lines_;
 
     // Shared circle lookup tables
     int* xVals_;
