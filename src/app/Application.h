@@ -35,6 +35,7 @@ public:
 
 private:
     void setupDisplay();
+    void setupOTA();
     void setupEEPROM();
     void createModes();
     void processEvents(unsigned long ms);
@@ -65,6 +66,10 @@ private:
     SnowMode* snowMode_;
     SnowMode* coloredSnowMode_;
     HalloweenMode* halloweenMode_;
+    IDisplayMode* volleyballClockMode_;
+    IDisplayMode* christmasMode_;
+    IDisplayMode* batmanMode_;
+    IDisplayMode* spaceBattleMode_;
     PlasmaMode* plasmaMode_;
     GameOfLifeMode* gameOfLifeMode_;
     EllipseMode* ellipseMode_;

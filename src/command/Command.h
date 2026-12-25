@@ -27,6 +27,8 @@ enum class CommandType {
     Picture,
     Mandelbrot,
     Scoreboard,
+    ScoreEffects,
+    ScoreEffectsDemo,
     Unknown
 };
 

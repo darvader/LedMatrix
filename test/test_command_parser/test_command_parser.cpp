@@ -171,6 +171,50 @@ void test_scrollText() {
     TEST_ASSERT_EQUAL(CommandType::ScrollText, cmd.type);
 }
 
+void test_timeVolleyball() {
+    Command cmd = CommandParser::parse("timeVolleyball", 14);
+    TEST_ASSERT_EQUAL(CommandType::SetMode, cmd.type);
+    TEST_ASSERT_EQUAL(14, cmd.intValue);
+}
+
+void test_timeChristmas() {
+    Command cmd = CommandParser::parse("timeChristmas", 13);
+    TEST_ASSERT_EQUAL(CommandType::SetMode, cmd.type);
+    TEST_ASSERT_EQUAL(15, cmd.intValue);
+}
+
+void test_timeBatman() {
+    Command cmd = CommandParser::parse("timeBatman", 10);
+    TEST_ASSERT_EQUAL(CommandType::SetMode, cmd.type);
+    TEST_ASSERT_EQUAL(16, cmd.intValue);
+}
+
+void test_timeSpaceBattle() {
+    Command cmd = CommandParser::parse("timeSpaceBattle", 15);
+    TEST_ASSERT_EQUAL(CommandType::SetMode, cmd.type);
+    TEST_ASSERT_EQUAL(17, cmd.intValue);
+}
+
+void test_scoreFxOn() {
+    char packet[] = "scoreFx=";
+    Command cmd = CommandParser::parse(packet, 9);
+    TEST_ASSERT_EQUAL(CommandType::ScoreEffects, cmd.type);
+    TEST_ASSERT_EQUAL(1, cmd.intValue);
+}
+
+void test_scoreFxOff() {
+    // The value byte 0 also terminates the string; the key must still match.
+    char packet[] = {'s', 'c', 'o', 'r', 'e', 'F', 'x', '=', 0, 0};
+    Command cmd = CommandParser::parse(packet, 9);
+    TEST_ASSERT_EQUAL(CommandType::ScoreEffects, cmd.type);
+    TEST_ASSERT_EQUAL(0, cmd.intValue);
+}
+
+void test_scoreFxDemo() {
+    Command cmd = CommandParser::parse("scoreFxDemo", 11);
+    TEST_ASSERT_EQUAL(CommandType::ScoreEffectsDemo, cmd.type);
+}
+
 int main(int argc, char** argv) {
     UNITY_BEGIN();
     RUN_TEST(test_detect);
@@ -203,5 +247,12 @@ int main(int argc, char** argv) {
     RUN_TEST(test_unknown);
     RUN_TEST(test_updateScore);
     RUN_TEST(test_scrollText);
+    RUN_TEST(test_timeVolleyball);
+    RUN_TEST(test_timeChristmas);
+    RUN_TEST(test_timeBatman);
+    RUN_TEST(test_timeSpaceBattle);
+    RUN_TEST(test_scoreFxOn);
+    RUN_TEST(test_scoreFxOff);
+    RUN_TEST(test_scoreFxDemo);
     return UNITY_END();
 }

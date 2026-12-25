@@ -11,7 +11,11 @@ ManualWifiSetup::ManualWifiSetup(
 }
 
 bool ManualWifiSetup::isConfigured() {
-    return getNetworkCount() > 0;
+    return getNetworkCount() > 0 || hasDefaultNetwork();
+}
+
+bool ManualWifiSetup::hasDefaultNetwork() const {
+    return strlen(DEFAULT_WIFI_SSID) > 0;
 }
 
 void ManualWifiSetup::startSetup() {
@@ -64,37 +68,50 @@ void ManualWifiSetup::handleClient() {
     server.handleClient();
 }
 
-bool ManualWifiSetup::connectToWifi() {
-    int count = getNetworkCount();
-    if (count == 0) return false;
+bool ManualWifiSetup::tryConnect(const String& ssid, const String& password) {
+    WiFi.begin(ssid.c_str(), password.c_str());
+    Serial.print("Trying WiFi network: ");
+    Serial.println(ssid);
 
-    // Try each saved network
+    int attempts = 0;
+    while (WiFi.status() != WL_CONNECTED && attempts < 20) {
+        delay(500);
+        Serial.print(".");
+        attempts++;
+    }
+    if (WiFi.status() == WL_CONNECTED) {
+        Serial.print("\nConnected to ");
+        Serial.println(ssid);
+        return true;
+    }
+
+    Serial.print("\nFailed to connect to ");
+    Serial.println(ssid);
+    WiFi.disconnect();
+    delay(100);
+    return false;
+}
+
+bool ManualWifiSetup::connectToWifi() {
+    const String defaultSsid = DEFAULT_WIFI_SSID;
+    bool defaultAlreadyTried = false;
+
+    // Try each saved network first
+    int count = getNetworkCount();
     for (int i = 0; i < count; i++) {
         String ssid, pass;
         bool active;
         if (!loadNetworkCredentials(i, ssid, pass, active)) continue;
         if (!active) continue;
 
-        WiFi.begin(ssid.c_str(), pass.c_str());
-        Serial.print("Trying WiFi network: ");
-        Serial.println(ssid);
+        if (ssid == defaultSsid) defaultAlreadyTried = true;
+        if (tryConnect(ssid, pass)) return true;
+    }
 
-        int attempts = 0;
-        while (WiFi.status() != WL_CONNECTED && attempts < 20) {
-            delay(500);
-            Serial.print(".");
-            attempts++;
-        }
-        if (WiFi.status() == WL_CONNECTED) {
-            Serial.print("\nConnected to ");
-            Serial.println(ssid);
-            return true;
-        } else {
-            Serial.print("\nFailed to connect to ");
-            Serial.println(ssid);
-            WiFi.disconnect();
-            delay(100);
-        }
+    // Fall back to the compiled-in default network (e.g. phone hotspot)
+    if (hasDefaultNetwork() && !defaultAlreadyTried) {
+        Serial.println("Trying compiled-in default network");
+        if (tryConnect(defaultSsid, DEFAULT_WIFI_PASSWORD)) return true;
     }
 
     Serial.println("Failed to connect to any saved network");

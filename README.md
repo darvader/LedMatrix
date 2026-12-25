@@ -43,12 +43,33 @@ If the device fails to connect to WiFi after configuration, it will automaticall
 - Scrolling text for team names or messages
 - Controlled via UDP commands from Android app
 
+### Live effects
+The scoreboard reacts to score changes using volleyball rules: 25 points per set, 15 in the 5th set, win by 2, best of 5.
+
+- **Point scored**: the scoring team's points flash and pop over a fading glow, and sparks burst from the digits.
+- **Serve change**: the serve ball flies in an arc to the other side. While idle, it bounces gently.
+- **Set point / match point**: chase lights run around the panel border, the leading team's points pulse, and a pulsing `SET POINT` (orange) or `MATCH POINT` (red) banner replaces the scrolling text.
+- **Set won**: 4 seconds of fireworks, a `SET!` banner with an arrow to the winner, and the new set count blinks.
+- **Match won**: 8 seconds of rainbow fireworks, confetti, and a rainbow `WIN!` banner.
+- **Timeout**: the countdown bar shrinks from green through yellow to red and blinks during the last 5 seconds.
+- **Scrolling text**: drawn with a drifting rainbow gradient.
+
+Only a change of exactly +1 point or +1 set triggers an effect. Corrections in the app (minus a point, jumps, resets) update the score without effects.
+
+UDP commands (port `4210`):
+- `scoreFx=<byte>`: `0x00` turns the effects off (classic look), `0x01` turns them on (default).
+- `scoreFxDemo`: plays a 30-second demo of all effects, then restores the real score. Any score update from the app ends the demo.
+
 ## Time Display with Animations
 The device can display the current time with various animated backgrounds:
 
 - **Time Sample 1-4**: Different time display styles
 - **Snow Animation**: Falling snow effect (white or colored)
 - **Halloween**: Floating 7x8 ghosts that blink and fade, flocks of small bats, flickering pumpkins that wink, twinkling stars, a crescent moon, and eyes peeking out of the dark. A larger spider with moving legs crawls down to a random depth, pauses, then climbs out and reappears at a random horizontal position. Slow violet ground fog drifts between the pumpkins. A witch on a broom and a ghost chasing a bat appear in alternating short scenes, separated by random quiet intervals. Animations can move behind the clock, which stays readable on both 64x32 and 128x64 matrices. Select **Halloween** in Home Assistant or send the UDP text command `timeHalloween` to port `4210` (mode ID `13`). The selected mode is restored after a restart.
+- **Volleyball**: An indoor volleyball hall. Two players per side play endless rallies: serve, bump, set, jump spike, and dig. A defender sometimes dives and misses, and some serves hit the net tape, which wobbles. After a point the ball bounces out with a spark burst, the scoring team jumps, the LED ad boards flash in their colour, and the crowd does a wave. The clock hangs above the court like an arena scoreboard and stays readable on both 64x32 and 128x64 matrices. Select **Volleyball** in Home Assistant or send the UDP text command `timeVolleyball` to port `4210` (mode ID `14`). This is the default mode on first start. After that, the last selected mode is restored after a restart.
+- **Christmas**: A snowy village on Christmas Eve with a decorated tree, presents, a snowman who waves, and houses with flickering windows. The fairy lights change their pattern every few seconds. Falling snow piles up on the clock and slides off when it gets too deep. Santa's sleigh with Rudolph in front drops presents on parachutes, a "MERRY CHRISTMAS" greeting lights up (it scrolls on 64x32), and a toy train takes its turn, with quiet intervals in between. Select **Christmas** in Home Assistant or send the UDP text command `timeChristmas` to port `4210` (mode ID `15`). The selected mode is restored after a restart.
+- **Batman**: The time inside a glowing outline of the Batman symbol, above rainy Gotham City. A spark runs around the oval once a minute like a second hand, and on every full minute the symbol flares up and releases a swarm of bats. The Bat-Signal searches the sky and locks onto the symbol, the Batmobile races through the street, the Joker's "HA HA" takes over the colours until a batarang restores them, and Batman swings past on his rope. Lightning strikes now and then. Select **Batman** in Home Assistant or send the UDP text command `timeBatman` to port `4210` (mode ID `16`). The selected mode is restored after a restart.
+- **Space Battle**: The time above a Star Wars story that takes about two minutes and then starts again. X-wings, TIE fighters and the Millennium Falcon fight between a Star Destroyer and a rebel cruiser, the Death Star fires its superlaser, Luke and Vader cross lightsabers in the throne room, an X-wing races through the trench and fires its torpedoes, and the Death Star explodes. The dogfights and the duel are different every time. Select **Space Battle** in Home Assistant or send the UDP text command `timeSpaceBattle` to port `4210` (mode ID `17`). The selected mode is restored after a restart.
 - **Plasma**: Animated plasma effect
 - **Game of Life**: Conway's Game of Life simulation
 - **Ellipse**: Animated ellipses
