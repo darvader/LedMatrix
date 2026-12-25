@@ -6,6 +6,9 @@
 #include "../mode/HalloweenMode.h"
 #include "../mode/VolleyballClockMode.h"
 #include "../mode/ChristmasMode.h"
+#include "../mode/BatmanMode.h"
+#include "../mode/SpaceBattleMode.h"
+#include "../mode/LazyMode.h"
 #include "../mode/PlasmaMode.h"
 #include "../mode/GameOfLifeMode.h"
 #include "../mode/EllipseMode.h"
@@ -43,7 +46,8 @@ Application::Application()
       clockMode3_(nullptr), clockMode4_(nullptr),
       snowMode_(nullptr), coloredSnowMode_(nullptr),
       halloweenMode_(nullptr), volleyballClockMode_(nullptr),
-      christmasMode_(nullptr),
+      christmasMode_(nullptr), batmanMode_(nullptr),
+      spaceBattleMode_(nullptr),
       plasmaMode_(nullptr), gameOfLifeMode_(nullptr),
       ellipseMode_(nullptr), starWarsMode_(nullptr),
       mandelbrotMode_(nullptr), timerMode_(nullptr), counterMode_(nullptr),
@@ -61,6 +65,8 @@ Application::~Application() {
     delete halloweenMode_;
     delete volleyballClockMode_;
     delete christmasMode_;
+    delete batmanMode_;
+    delete spaceBattleMode_;
     delete plasmaMode_;
     delete gameOfLifeMode_;
     delete ellipseMode_;
@@ -183,8 +189,10 @@ void Application::createModes() {
     snowMode_ = new SnowMode(display_, &timeService_, false);
     coloredSnowMode_ = new SnowMode(display_, &timeService_, true);
     halloweenMode_ = new HalloweenMode(display_, &timeService_);
-    volleyballClockMode_ = new VolleyballClockMode(display_, &timeService_);
-    christmasMode_ = new ChristmasMode(display_, &timeService_);
+    volleyballClockMode_ = new LazyMode<VolleyballClockMode>(display_, &timeService_);
+    christmasMode_ = new LazyMode<ChristmasMode>(display_, &timeService_);
+    batmanMode_ = new LazyMode<BatmanMode>(display_, &timeService_);
+    spaceBattleMode_ = new LazyMode<SpaceBattleMode>(display_, &timeService_);
     plasmaMode_ = new PlasmaMode(display_, &timeService_);
     gameOfLifeMode_ = new GameOfLifeMode(display_, &timeService_);
     ellipseMode_ = new EllipseMode(display_, &timeService_, ellipseRenderer_);
@@ -207,6 +215,8 @@ void Application::createModes() {
     modeManager_.registerMode(13, halloweenMode_);
     modeManager_.registerMode(14, volleyballClockMode_);
     modeManager_.registerMode(15, christmasMode_);
+    modeManager_.registerMode(16, batmanMode_);
+    modeManager_.registerMode(17, spaceBattleMode_);
     modeManager_.registerMode(30, timerMode_);
     modeManager_.registerMode(40, counterMode_);
     modeManager_.registerMode(60, mandelbrotMode_);
