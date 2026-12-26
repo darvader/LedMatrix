@@ -12,7 +12,9 @@ typedef uint8_t byte;
 typedef bool boolean;
 
 // Minimal stubs
-inline unsigned long millis() { return 0; }
+// Tests can set the time, e.g. mockMillis() = 500.
+inline unsigned long& mockMillis() { static unsigned long now = 0; return now; }
+inline unsigned long millis() { return mockMillis(); }
 inline void yield() {}
 inline long random(long max) { return rand() % max; }
 inline long random(long min, long max) { return min + (rand() % (max - min)); }

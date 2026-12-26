@@ -195,6 +195,18 @@ void test_timeSpaceBattle() {
     TEST_ASSERT_EQUAL(17, cmd.intValue);
 }
 
+void test_timeThemes() {
+    Command cmd = CommandParser::parse("timeThemes", 10);
+    TEST_ASSERT_EQUAL(CommandType::SetMode, cmd.type);
+    TEST_ASSERT_EQUAL(18, cmd.intValue);
+}
+
+void test_timeSilvester() {
+    Command cmd = CommandParser::parse("timeSilvester", 13);
+    TEST_ASSERT_EQUAL(CommandType::SetMode, cmd.type);
+    TEST_ASSERT_EQUAL(19, cmd.intValue);
+}
+
 void test_scoreFxOn() {
     char packet[] = "scoreFx=";
     Command cmd = CommandParser::parse(packet, 9);
@@ -251,6 +263,8 @@ int main(int argc, char** argv) {
     RUN_TEST(test_timeChristmas);
     RUN_TEST(test_timeBatman);
     RUN_TEST(test_timeSpaceBattle);
+    RUN_TEST(test_timeThemes);
+    RUN_TEST(test_timeSilvester);
     RUN_TEST(test_scoreFxOn);
     RUN_TEST(test_scoreFxOff);
     RUN_TEST(test_scoreFxDemo);
