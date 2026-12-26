@@ -202,8 +202,11 @@ void Application::createModes() {
     themeShowMode_ = new ThemeShowMode();
     themeShowMode_->addTheme(christmasMode_, 120000);
     themeShowMode_->addTheme(batmanMode_, 120000);
-    themeShowMode_->addTheme(spaceBattleMode_, 117000);  // exactly one story
+    themeShowMode_->addTheme(spaceBattleMode_, 2 * 117000);  // the story, twice
     themeShowMode_->addTheme(halloweenMode_, 120000);
+    // A whole round should not take a multiple of five minutes: it would stay in
+    // step with the rehearsals and could miss them for hours.
+    themeShowMode_->addTheme(silvesterMode_, 150000);
     plasmaMode_ = new PlasmaMode(display_, &timeService_);
     gameOfLifeMode_ = new GameOfLifeMode(display_, &timeService_);
     ellipseMode_ = new EllipseMode(display_, &timeService_, ellipseRenderer_);
