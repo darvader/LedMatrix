@@ -95,6 +95,12 @@ Command CommandParser::parse(const char* packet, int len) {
     } else if (std::strcmp(packet, "timeSpaceBattle") == 0) {
         cmd.type = CommandType::SetMode;
         cmd.intValue = 17;
+    } else if (std::strcmp(packet, "timeThemes") == 0) {
+        cmd.type = CommandType::SetMode;
+        cmd.intValue = 18;
+    } else if (std::strcmp(packet, "timeSilvester") == 0) {
+        cmd.type = CommandType::SetMode;
+        cmd.intValue = 19;
     } else if (strstr(packet, "scoreFx=") != NULL) {
         cmd.type = CommandType::ScoreEffects;
         cmd.intValue = packet[8];

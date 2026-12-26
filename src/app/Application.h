@@ -17,6 +17,7 @@ class ScoreboardMode;
 class ClockMode;
 class SnowMode;
 class HalloweenMode;
+class ThemeShowMode;
 class PlasmaMode;
 class GameOfLifeMode;
 class EllipseMode;
@@ -70,6 +71,8 @@ private:
     IDisplayMode* christmasMode_;
     IDisplayMode* batmanMode_;
     IDisplayMode* spaceBattleMode_;
+    ThemeShowMode* themeShowMode_;
+    IDisplayMode* silvesterMode_;
     PlasmaMode* plasmaMode_;
     GameOfLifeMode* gameOfLifeMode_;
     EllipseMode* ellipseMode_;
