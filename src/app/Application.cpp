@@ -32,11 +32,9 @@
 #include "../display/DisplayESP8266.h"
 static Ticker displayTicker;
 static IDisplay* g_display = nullptr;
-static uint8_t g_displayDrawTime = DEFAULT_DISPLAY_DRAW_TIME;
 
 void displayUpdater() {
-    auto* espDisplay = static_cast<DisplayESP8266*>(g_display);
-    espDisplay->getPxDisplay()->display(g_displayDrawTime * 0.7);
+    static_cast<DisplayESP8266*>(g_display)->refresh();
 }
 #endif
 
@@ -55,7 +53,7 @@ Application::Application()
       ellipseMode_(nullptr), starWarsMode_(nullptr),
       mandelbrotMode_(nullptr), timerMode_(nullptr), counterMode_(nullptr),
       cmdExecutor_(nullptr),
-      off_(false), displayDrawTime_(DEFAULT_DISPLAY_DRAW_TIME) {}
+      off_(false) {}
 
 Application::~Application() {
     delete scoreboardMode_;
@@ -93,7 +91,6 @@ void Application::setupDisplay() {
 
 #ifdef ESP8266
     g_display = display_;
-    g_displayDrawTime = displayDrawTime_;
 
     display_->clearScreen();
     display_->setTextColor(myCYAN);
@@ -317,10 +314,6 @@ void Application::loop() {
     if (!cmdExecutor_->isOff() && !alexa_->isOff() && !mqttManager_->isOff()) {
         off_ = false;
     }
-
-#ifdef ESP8266
-    g_displayDrawTime = displayDrawTime_;
-#endif
 
     if (wifiManager_->isInSetupMode()) {
         // ScoreboardMode owns the buffer swap and clear, including in WiFi setup.

@@ -43,10 +43,17 @@ public:
 
     void setBrightness(uint8_t brightness) override;
 
+    // Light the LEDs once; called by a timer every few milliseconds.
+    void refresh();
+
     // Access raw display for platform-specific init
     PxMATRIX* getPxDisplay() { return pxDisplay_; }
 
 private:
+    // How long the LEDs stay on at full brightness. Much longer refreshes would
+    // not fit between two timer calls, and the picture would flicker.
+    static constexpr uint16_t FULL_SHOW_TIME_US = 42;
+
     PxMATRIX* pxDisplay_;
 };
 

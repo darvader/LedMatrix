@@ -128,8 +128,13 @@ void DisplayESP8266::clearScreen() {
 }
 
 void DisplayESP8266::setBrightness(uint8_t brightness) {
-    // PxMATRIX doesn't have a direct brightness API
-    // brightness is controlled via display_draw_time externally
+    brightness_ = brightness;
+    pxDisplay_->setBrightness(brightness);
+}
+
+void DisplayESP8266::refresh() {
+    // Even the shortest pulse would leave a faint glow.
+    if (brightness_ > 0) pxDisplay_->display(FULL_SHOW_TIME_US);
 }
 
 #endif // ESP8266

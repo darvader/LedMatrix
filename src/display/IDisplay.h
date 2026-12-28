@@ -40,8 +40,12 @@ public:
     virtual void showBuffer() = 0;
     virtual void clearScreen() = 0;
 
-    // Brightness
+    // Brightness, 0 (dark) to 255. Reported back to Home Assistant.
     virtual void setBrightness(uint8_t brightness) = 0;
+    uint8_t getBrightness() const { return brightness_; }
+
+protected:
+    uint8_t brightness_ = 0;
 };
 
 #endif // IDISPLAY_H

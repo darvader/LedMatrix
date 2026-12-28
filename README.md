@@ -82,7 +82,7 @@ The device can display the current time with various animated backgrounds:
 - **Counter**: Numeric counter display
 - **Mandelbrot**: Fractal visualization
 - **Picture Display**: Custom RGB image display via UDP
-- **Brightness Control**: Adjustable display brightness
+- **Brightness Control**: Adjustable display brightness from Home Assistant or the SmartHome app (UDP `brightness=` followed by one byte, 0 to 100 percent). It returns to the default after a restart
 - **Alexa Integration**: Voice control via FauxmoESP (Amazon Echo compatibility)
 
 # Used Libraries

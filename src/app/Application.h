@@ -86,7 +86,6 @@ private:
 
     // State
     bool off_;
-    uint8_t displayDrawTime_;
 
 #ifdef ESP8266
     // Display ticker for ESP8266

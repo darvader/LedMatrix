@@ -20,7 +20,7 @@ CommandExecutor::CommandExecutor(ModeManager* modeManager, ScoreboardMode* score
       timer_(timer), counter_(counter), mandelbrot_(mandelbrot),
       whiteSnow_(whiteSnow), coloredSnow_(coloredSnow),
       gameOfLife_(gameOfLife), display_(display),
-      displayDrawTime_(DEFAULT_DISPLAY_DRAW_TIME), off_(false) {}
+      off_(false) {}
 
 void CommandExecutor::execute(const Command& cmd) {
     switch (cmd.type) {
@@ -73,8 +73,8 @@ void CommandExecutor::execute(const Command& cmd) {
             return;
 
         case CommandType::SetBrightness:
-            displayDrawTime_ = cmd.intValue;
-            display_->setBrightness(displayDrawTime_ * 2.55);
+            // Sent in percent.
+            display_->setBrightness(constrain(cmd.intValue, 0, 100) * 255 / 100);
             return;
 
         case CommandType::SetTimer:

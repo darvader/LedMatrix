@@ -112,6 +112,7 @@ void DisplayESP32::clearScreen() {
 }
 
 void DisplayESP32::setBrightness(uint8_t brightness) {
+    brightness_ = brightness;
     dmaDisplay_->setBrightness8(brightness);
 }
 
