@@ -5,9 +5,10 @@
 #include "../display/IDisplay.h"
 #include "../time/TimeService.h"
 
-// Clock inside a glowing outline of the Batman symbol, above rainy Gotham City.
-// The Bat-Signal, the Batmobile, Batman himself and the Joker take turns
-// passing through. Everything but thin lines stays black.
+// Clock above rainy Gotham City. The Bat-Signal searches the sky and calls up a
+// glowing outline of the Batman symbol around the time. Then the Batmobile, the
+// Joker and Batman himself pass through, and the symbol fades until the next
+// call. Everything but thin lines stays black.
 class BatmanMode : public IDisplayMode {
 public:
     BatmanMode(IDisplay* display, TimeService* timeService);
@@ -55,6 +56,8 @@ private:
 
     void buildOval();
     void updateSymbol(uint32_t dtMs, uint8_t second);
+    bool symbolCalled() const;
+    bool insideOval(int16_t x, int16_t y) const;
     uint16_t symbolColor(int16_t x, uint16_t index) const;
     void drawHalo();
     void drawSymbol();
@@ -107,6 +110,7 @@ private:
     int8_t lastSecond_ = -1;
     uint32_t secondMs_ = 0;      // time since the second changed
     uint32_t flareMs_ = 0;       // rest of the flare on a full minute
+    float reveal_ = 0;           // 0 = no symbol yet, 1 = fully visible
     uint8_t glow_ = 0;           // brightness of the outline
     uint8_t halo_ = 0;           // brightness of the light around it
     uint16_t head_ = 0;          // outline pixel of the second hand

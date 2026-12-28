@@ -957,6 +957,7 @@ void SpaceBattleMode::drawWallPanel(int16_t vx, int16_t vy, int8_t side, float z
 }
 
 void SpaceBattleMode::drawTrench(uint32_t dtMs) {
+    constexpr uint16_t TRENCH_WALL = rgb(24, 32, 56), TRENCH_FLOOR = rgb(16, 20, 40);
     constexpr float EDGE = -0.42f, GROUND = 0.40f;  // heights relative to half the width
     constexpr uint8_t DEPTH = 9;
     // The camera follows the X-wing, which dodges left and right.
@@ -964,8 +965,21 @@ void SpaceBattleMode::drawTrench(uint32_t dtMs) {
     const int16_t vx = MID_X - static_cast<int16_t>(dodge * 5 * S);
     const int16_t vy = HORIZON + static_cast<int16_t>(wave(2900, 2.0f) * 1.5f * S);
 
-    for (uint8_t i = 0; i < STARS; ++i) {
-        if (stars_[i].y < vy - 1) drawPoint(static_cast<int16_t>(stars_[i].x), stars_[i].y, grey(90));
+    for (const Star& star : stars_) {
+        drawPoint(static_cast<int16_t>(star.x), star.y, grey(90));
+    }
+    // Solid walls and floor in dark steel, so that the stars only shine above
+    // the trench. It gets lighter towards the camera.
+    for (int16_t x = 0; x < MATRIX_WIDTH; ++x) {
+        const int16_t k = abs(x - vx);
+        const int16_t top = vy + static_cast<int16_t>(EDGE * k), ground = vy + static_cast<int16_t>(GROUND * k);
+        const uint8_t level = 130 + 125 * k / MATRIX_WIDTH;
+        drawBox(x, top, 1, ground - top + 1, dim565(TRENCH_WALL, level));
+    }
+    for (int16_t y = vy + 1; y < MATRIX_HEIGHT; ++y) {
+        const int16_t half = static_cast<int16_t>((y - vy) / GROUND);
+        const uint8_t level = 130 + 125 * (y - vy) / MATRIX_HEIGHT;
+        drawBox(vx - half, y, 2 * half + 1, 1, dim565(TRENCH_FLOOR, level));
     }
     const float travelled = actMs_ * 0.0052f;
     const uint16_t first = static_cast<uint16_t>(travelled);
