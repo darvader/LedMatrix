@@ -1,4 +1,5 @@
 #include "DisplayFactory.h"
+#include "../app/Config.h"
 
 #ifdef ESP32
 #include "DisplayESP32.h"
@@ -32,12 +33,12 @@ DisplayResources DisplayFactory::create() {
     }
 
     auto* vDisplay = new VirtualMatrixPanel(*dma, 2, 2, 64, 32, CHAIN_BOTTOM_RIGHT_UP);
-    dma->setBrightness8(100);
 
     DisplayResources res;
     res.dmaDisplay = dma;
     res.virtualDisplay = vDisplay;
     res.display = new DisplayESP32(vDisplay, dma);
+    res.display->setBrightness(DEFAULT_BRIGHTNESS);
     return res;
 }
 
@@ -55,6 +56,7 @@ DisplayResources DisplayFactory::create() {
     DisplayResources res;
     res.pxDisplay = px;
     res.display = new DisplayESP8266(px);
+    res.display->setBrightness(DEFAULT_BRIGHTNESS);
     return res;
 }
 

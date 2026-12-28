@@ -25,7 +25,6 @@ static void haStateCallback(bool on) {
 
 static void haBrightnessCallback(uint8_t brightness) {
     if (!s_instance) return;
-    s_instance->setDisplayDrawTime(brightness / 255.0 * 60);
     s_instance->getDisplay()->setBrightness(brightness);
 }
 
@@ -36,7 +35,7 @@ static void haModeCallback(int modeNum) {
 
 MqttManager::MqttManager(ModeManager* modeManager, IDisplay* display)
     : modeManager_(modeManager), display_(display),
-      off_(false), displayDrawTime_(DEFAULT_DISPLAY_DRAW_TIME),
+      off_(false),
       lastStateUpdate_(0) {
     s_instance = this;
 }
@@ -60,7 +59,7 @@ void MqttManager::loop() {
         lastStateUpdate_ = millis();
         const char* modeName = getModeNameById(modeManager_->getMode());
         if (strlen(modeName) > 0) {
-            homeAssistant_.publishState(!off_, displayDrawTime_, modeName);
+            homeAssistant_.publishState(!off_, display_->getBrightness(), modeName);
         }
     }
 }

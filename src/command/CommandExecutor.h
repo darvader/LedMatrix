@@ -24,8 +24,6 @@ public:
     void execute(const Command& cmd);
 
     // Accessors for state needed by Application
-    uint8_t getDisplayDrawTime() const { return displayDrawTime_; }
-    void setDisplayDrawTime(uint8_t val) { displayDrawTime_ = val; }
     bool isOff() const { return off_; }
 
 private:
@@ -39,7 +37,6 @@ private:
     GameOfLifeMode* gameOfLife_;
     IDisplay* display_;
 
-    uint8_t displayDrawTime_;
     bool off_;
 };
 

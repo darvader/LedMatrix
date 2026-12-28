@@ -15,7 +15,6 @@ public:
 
     void setOff(bool off) { off_ = off; }
     bool isOff() const { return off_; }
-    void setDisplayDrawTime(uint8_t val) { displayDrawTime_ = val; }
 
     HomeAssistantMQTT& getHA() { return homeAssistant_; }
     ModeManager* getModeManager() { return modeManager_; }
@@ -29,7 +28,6 @@ private:
     ModeManager* modeManager_;
     IDisplay* display_;
     bool off_;
-    uint8_t displayDrawTime_;
     unsigned long lastStateUpdate_;
 
     static const char* haModeNames_[];

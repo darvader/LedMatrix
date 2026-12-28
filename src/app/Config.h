@@ -40,8 +40,12 @@ constexpr int EEPROM_SIZE = 720;
 // Mode shown when no saved mode is available (14 = volleyball clock)
 constexpr int DEFAULT_STARTUP_MODE = 14;
 
-// Default display draw time
-constexpr uint8_t DEFAULT_DISPLAY_DRAW_TIME = 40;
+// Brightness after a start, 0 to 255
+#ifdef ESP32
+constexpr uint8_t DEFAULT_BRIGHTNESS = 100;
+#else
+constexpr uint8_t DEFAULT_BRIGHTNESS = 170;
+#endif
 
 // Home Assistant state update interval (ms)
 constexpr unsigned long HA_STATE_UPDATE_INTERVAL = 30000;

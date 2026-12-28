@@ -85,6 +85,7 @@ constexpr uint32_t FLARE_MS = 2200;
 
 // Phases of the Bat-Signal: search, lock on to the symbol, shine, fade out.
 constexpr uint32_t SIGNAL_SEARCH = 4500, SIGNAL_LOCKED = 5500, SIGNAL_FADE = 11000, SIGNAL_END = 12000;
+constexpr uint32_t VANISH_MS = 1800;
 constexpr uint32_t SWING_MS = 5200;
 constexpr uint32_t LAUGH_MS = 6000, HA_MS = 420;
 
@@ -204,8 +205,11 @@ void BatmanMode::init() {
         drop.speed = random(28, 46) * SPEED_SCALE;
     }
     for (Pixel& star : stars_) {
-        star.x = random(SCENE_W);
-        star.y = random(LAMP_Y);
+        // Not behind the time, which has no symbol around it at first.
+        do {
+            star.x = random(SCENE_W);
+            star.y = random(LAMP_Y);
+        } while (star.x >= CLOCK_X - 1 && star.x <= CLOCK_X + 47 && star.y >= CLOCK_Y - 1 && star.y <= CLOCK_Y + 7);
     }
     for (Bat& bat : bats_) bat.active = false;
     batWaitMs_ = 9000;
@@ -213,6 +217,7 @@ void BatmanMode::init() {
     lastSecond_ = -1;
     secondMs_ = 0;
     flareMs_ = 0;
+    reveal_ = 0;
     boltSeed_ = 0;
     boltWaitMs_ = random(8000, 15000);
     scene_ = Scene::None;
@@ -258,8 +263,10 @@ void BatmanMode::update() {
     updateRain(dtMs);
     updateBats(dtMs);
     if (scene_ == Scene::Batman) drawRope();
-    drawHalo();
-    drawSymbol();
+    if (reveal_ > 0) {
+        drawHalo();
+        drawSymbol();
+    }
     if (scene_ == Scene::Batmobile) drawBatmobile();
     if (scene_ == Scene::Batman) drawBatman();
     if (scene_ == Scene::Joker) {
@@ -334,10 +341,25 @@ void BatmanMode::buildOval() {
     }
 }
 
+// The Bat-Signal brings the symbol, and it leaves again after Batman.
+bool BatmanMode::symbolCalled() const {
+    if (scene_ == Scene::Signal) return sceneAgeMs_ >= SIGNAL_SEARCH;
+    return scene_ == Scene::Batman || nextScene_ != Scene::Signal;
+}
+
+bool BatmanMode::insideOval(int16_t x, int16_t y) const {
+    return y >= OVAL_Y - OVAL_RY && y <= OVAL_Y + OVAL_RY && abs(x - OVAL_X) <= ovalHalf_[y];
+}
+
 void BatmanMode::updateSymbol(uint32_t dtMs, uint8_t second) {
+    if (symbolCalled()) {
+        reveal_ = fminf(1.0f, reveal_ + dtMs / static_cast<float>(SIGNAL_LOCKED - SIGNAL_SEARCH));
+    } else {
+        reveal_ = fmaxf(0.0f, reveal_ - dtMs / static_cast<float>(VANISH_MS));
+    }
     if (second != lastSecond_) {
         // A new minute: the symbol flares up and sends out its bats.
-        if (lastSecond_ >= 0 && second < lastSecond_) {
+        if (lastSecond_ >= 0 && second < lastSecond_ && reveal_ >= 1) {
             flareMs_ = FLARE_MS;
             releaseBats(BATS);
         }
@@ -385,8 +407,12 @@ void BatmanMode::drawHalo() {
 }
 
 void BatmanMode::drawSymbol() {
-    for (int16_t y = OVAL_Y - OVAL_RY; y <= OVAL_Y + OVAL_RY; ++y) {
-        display_->fillRect(OVAL_X - ovalHalf_[y], y, 2 * ovalHalf_[y] + 1, 1, myBLACK);
+    const uint8_t strength = static_cast<uint8_t>(255 * reveal_);
+    // While it fades in or out, the city and the searchlight show through.
+    if (reveal_ >= 1) {
+        for (int16_t y = OVAL_Y - OVAL_RY; y <= OVAL_Y + OVAL_RY; ++y) {
+            display_->fillRect(OVAL_X - ovalHalf_[y], y, 2 * ovalHalf_[y] + 1, 1, myBLACK);
+        }
     }
 
     constexpr uint16_t TRAIL = 9 * SPEED_SCALE;
@@ -398,7 +424,7 @@ void BatmanMode::drawSymbol() {
             const uint8_t level = 255 - 200 * behind / TRAIL;
             color = behind < SPEED_SCALE ? rgb(255, 255, 235) : dim565(rgb(255, 240, 130), level > 150 ? level : 150);
         }
-        drawPoint(oval_[i].x, oval_[i].y, color);
+        drawPoint(oval_[i].x, oval_[i].y, dim565(color, strength));
     }
 
     for (uint8_t i = 0; i + 1 < BAT_POINTS; ++i) {
@@ -411,13 +437,14 @@ void BatmanMode::drawSymbol() {
 
 // Line of the bat. Each pixel gets its own colour from symbolColor().
 void BatmanMode::drawEdge(int16_t x0, int16_t y0, int16_t x1, int16_t y1) {
+    const uint8_t strength = static_cast<uint8_t>(255 * reveal_);
     const int16_t steps = abs(x1 - x0) > abs(y1 - y0) ? abs(x1 - x0) : abs(y1 - y0);
     for (int16_t i = 0; i <= steps; ++i) {
         const float t = static_cast<float>(i) / steps;
         // Round away from the centre line, so that both halves look the same.
         const int16_t x = OVAL_X + static_cast<int16_t>(roundf((x0 - OVAL_X) + (x1 - x0) * t));
         const int16_t y = static_cast<int16_t>(floorf(y0 + (y1 - y0) * t + 0.5f));
-        drawPoint(x, y, symbolColor(x, abs(x - OVAL_X) + y));
+        drawPoint(x, y, dim565(symbolColor(x, abs(x - OVAL_X) + y), strength));
     }
 }
 
@@ -553,7 +580,7 @@ void BatmanMode::releaseBats(uint8_t count) {
 
 void BatmanMode::updateBats(uint32_t dtMs) {
     if (dtMs >= batWaitMs_) {
-        releaseBats(2);
+        if (reveal_ >= 1) releaseBats(2);
         batWaitMs_ = random(8000, 16000);
     } else {
         batWaitMs_ -= dtMs;
@@ -648,13 +675,17 @@ void BatmanMode::drawSignal() {
     const float fade = sceneAgeMs_ < 500 ? sceneAgeMs_ / 500.0f
                      : (sceneAgeMs_ > SIGNAL_FADE ? signalLock() : 1.0f);
 
+    const int16_t reveal = static_cast<int16_t>(256 * reveal_);
     for (int16_t y = 0; y < OVAL_Y + OVAL_RY; ++y) {
         const int16_t up = LAMP_Y - y;
         for (int16_t x = 0; x < SCENE_W; ++x) {
             const int16_t side = x - LAMP_X;
             if (side * fromCos < up * fromSin || side * toCos > up * toSin) continue;
             const int16_t distance = abs(side) + abs(up);
-            const int16_t level = 120 - distance * (2 / SPEED_SCALE);
+            int16_t level = 120 - distance * (2 / SPEED_SCALE);
+            // The light gives way to the symbol.
+            if (reveal > 0 && insideOval(x, y)) level = level * (256 - reveal) / 256;
+            // Darker levels would turn green or red in 16 bit colour.
             if (level < 25) continue;
             display_->drawPixel(x, y, dim565(rgb(255, 225, 120), static_cast<uint8_t>(level * fade)));
         }
